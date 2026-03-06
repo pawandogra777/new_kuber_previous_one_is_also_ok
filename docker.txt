@@ -1,0 +1,132 @@
+
+
+if you are using ubuntu 
+
+
+remove
+sudo apt remove docker docker-engine docker.io containerd runc -y
+
+
+####install docker
+- sudo apt update
+   sudo apt install docker.io -y
+
+
+####start docker
+sudo systemctl start docker
+sudo systemctl enable docker
+
+
+
+################# TO CHECK DOCKER IS PRESENT IN GROUPS OR NOT
+- it give ubuntu users admin
+groups
+
+
+- docker --version
+
+##### Add your user to docker group
+- sudo usermod -aG docker $USER
+- newgrp docker
+
+#######if image is already there check
+docker images
+
+#########if you want to delete the image if they already exist
+sudo docker rmi eob_pipeline
+
+
+
+##########if we have two docker file so we have to choose
+docker build -f Dockerfile_2 -t eob_pipeline .
+###Build Docker image
+docker build -t eob_pipeline .
+
+### Run conatiner
+docker run -it --rm eob_pipeline
+
+## bash
+python pipeline.py
+
+
+CONVER IPYNB FILE TTO .PY FILE
+jupyter nbconvert --to script MLOPS_WITH_EOB.ipynb
+
+
+start docker
+sudo systemctl start docker
+
+
+
+
+start the new container from the image eob-pipeline
+mount /lambda/nfs/NDS1/EOB/EOB_1 to /lambda/nfs/NDS1/EOB/EOB_1 \
+  eob-pipeline
+
+
+
+######################if we give this type input in pipeline##########
+input_folder = r"/lambda/nfs/NDS1/EOB/EOB_1/IP"
+output_folder = r"/lambda/nfs/NDS1/EOB/EOB_1/OP"
+os.makedirs(output_folder, exist_ok=True)
+payer_list_path = r"/lambda/nfs/NDS1/EOB/EOB_1/payer_list.txt"
+
+then run this:::::::::::::::::::::::::::::::::::::::::::::::::::::::
+docker run -it \
+  -v /lambda/nfs/NDS1/EOB/EOB_1:/lambda/nfs/NDS1/EOB/EOB_1 \
+  eob-pipeline
+
+########################## if we give this type input in pipe line ################
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+input_folder = os.path.join(BASE_DIR, "IP")
+output_folder = os.path.join(BASE_DIR, "OP")
+
+payer_list_path = os.path.join(BASE_DIR, "payer_list.txt")
+field_excel_path = os.path.join(BASE_DIR, "field_excel_88.xlsx")
+payer_header_excel = os.path.join(BASE_DIR, "payer_headers.xlsx")
+payer_json_path = os.path.join(BASE_DIR, "payer_databse.json")
+
+
+Then run this::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+
+docker run -it --rm \
+  -v /lambda/nfs/NDS1/EOB/EOB_1:/app \
+  eob_pipeline
+
+
+
+##########RUN DOCKER IN ANOTHER PC
+METHOD 1: in pc1
+1. bash 
+ docker login
+2. eob_pipeline
+3. docker tag eob_pipeline your_dockerhub_username/eob_pipeline:latest
+4. docker push your_dockerhub_username/eob_pipeline:latest
+
+in pc2
+5. docker pull your_dockerhub_username/eob_pipeline:latest
+6. docker run -it --rm \
+  -v /lambda/nfs/NDS1/EOB/EOB_1:/app \
+  your_dockerhub_username/eob_pipeline:latest
+
+METHOD 2: 
+1. SAVE IMGAE 
+ docker save -o eob-pipeline.tar eob-pipeline
+
+2. and copy eob-pipeline.tar TO ANOTHE PC
+3. docker load -i eob_pipeline.tar
+4. docker run -it --rm \
+  -v /lambda/nfs/NDS1/EOB/EOB_1:/app \
+  eob_pipeline
+    OR
+
+docker run -it --rm eob_pipeline
+
+############################give full access to GPU
+docker run --gpus all -it eob-pipeline
+
+
+
+
+

@@ -1,0 +1,113 @@
+Kubernetes
+
+#######Install miniKube
+curl -LO https://storage.googleapis.com/minikube/releases/latest/minikube-linux-arm64
+sudo install minikube-linux-arm64 /usr/local/bin/minikube
+
+minikube start
+
+
+################install kubectl
+sudo snap install kubectl --classic
+kubectl version --client
+
+
+minikube kubectl -- get nodes
+
+kubectl get nodes
+
+
+#########Switch Docker to Minikube
+eval $(minikube docker-env)
+
+###check change hua ya nhi
+docker info | grep Name
+output: Name: minikube
+
+##change minikube to ubuntu
+eval $(minikube docker-env -u)
+
+
+###########if imge is build already in docker firstc chekin docker if it ids build so load directly in minikube
+minikube image load eob_pipeline:latest
+
+#############build agian pipeline############################
+docker build --no-cache -t eob_pipeline:latest .
+
+#######if it name change of focker file
+docker build --no-cache -f Dockerfile_2 -t eob_pipeline:latest .
+
+##### check again image bni ya nhi##############################
+minikube ssh
+
+#####and then bash this
+docker images
+
+####after bash 
+exit
+
+
+
+
+##########create file
+nano deployment.yaml
+
+exmaple
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: eob-pipeline
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: eob
+  template:
+    metadata:
+      labels:
+        app: eob
+    spec:
+      containers:
+      - name: eob-container
+        image: eob-pipeline
+        imagePullPolicy: Never
+
+
+kubectl apply -f eobk-deployment.yaml  or   kubectl rollout restart deployment eobk-deployment
+
+kubectl get pods
+
+
+########if IP and op  is your inlocal so first we mount the =kubernetes with local 9run tis isnew comaamnd and leave open another command)
+minikube mount /lambda/nfs/NDS1/EOB/EOB_1:/lambda/nfs/NDS1/EOB/EOB_1
+
+
+##### after pods check (where is th error)
+kubectl describe pod kubectl logs eobk-deployment-b8b4d5547-lsvvq 
+
+kubectl logs eobk-deployment-5686666ff7-f28dj 
+
+#########if you wantt to go ki inbult file kaha bani hai kuberntese k ander
+kubectl exec -it eobk-deployment-67cbdbdd64-f7fc4 -- /bin/bash
+
+
+#####if you want to copy some thing for your local from kubernetes
+kubectl cp eobk-deployment-6fd7bd58b8-p67zd:/app/eob_pipeline9.log ./eob_pipeline9.log
+
+
+####################if you wnat to check read write permission of folder bash 
+ls -ld /lambda/nfs/NDS1/EOB/EOB_1/OP
+
+#######################to make the folder readable, writeable,executable by everyone bash
+sudo chmod -R 777 /lambda/nfs/NDS1/EOB/EOB_1
+
+
+#################if only owner should write
+sudo chmod -R 755 /lambda/nfs/NDS1/EOB/EOB_1
+
+
+########better way chnage owner
+bash
+ls -ld /lambda/nfs/NDS1/EOB/EOB_1
+bash
+sudo chown -R ubuntu:ubuntu /lambda/nfs/NDS1/EOB/EOB_1
